@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Do you love me Dani?</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --accent: #ff6b9a;
+    --bg1: #0f172a;
+    --bg2: #0b1220;
+  }
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(120deg, var(--bg1), var(--bg2));
+    color: #fff;
+    overflow-y: auto;
+  }
+
+  /* floating hearts */
+  .hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .heart {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    transform: rotate(-45deg);
+    opacity: 0.9;
+    animation: floatUp linear infinite;
+  }
+  .heart:before,
+  .heart:after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ff9ab3, #ff6b9a);
+  }
+  .heart:before { left: -9px; top: 0; }
+  .heart:after { left: 0; top: -9px; }
+  @keyframes floatUp {
+    from { transform: translateY(100vh) rotate(-25deg) scale(0.6); opacity: 0; }
+    10% { opacity: 1; }
+    to { transform: translateY(-30vh) rotate(25deg) scale(1.4); opacity: 0; }
+  }
+
+  /* card */
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.06);
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    padding: 28px;
+    text-align: center;
+  }
+
+  h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 38px;
+    margin-bottom: 10px;
+    color: #ff9ab3;
+  }
+  p.lead {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-bottom: 20px;
+  }
+
+  .anime {
+    max-width: 240px;
+    border-radius: 16px;
+    margin: 0 auto 18px auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+
+  .bubble {
+    background: rgba(0,0,0,0.55);
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  button.btn {
+    border: 0;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    transition: transform 160ms ease;
+  }
+  #yes { background: linear-gradient(180deg, #ff9ab3, #ff6b9a); color: #fff; }
+  #no { background: rgba(255,255,255,0.08); color: #fff; }
+
+  .notes {
+    min-height: 80px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.25);
+    font-size: 15px;
+    text-align: left;
+  }
+  .sad { color: #ffd1e0; margin: 6px 0; font-style: italic; }
+
+  .romance {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255,200,220,0.08), rgba(255,200,220,0.03));
+    line-height: 1.6;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .big-cta {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 18px;
+    background: linear-gradient(90deg, #ffd1e0, #ff6b9a);
+    color: #111;
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts"></div>
+
+<div class="card">
+  <h1>Do you love me Dani 🥺</h1>
+  <p class="lead">Be honest with me 😭😭</p>
+
+  <!-- Anime image -->
+  <img src="https://files.catbox.moe/38i6kr.jpeg" alt="Anime" class="anime">
+
+  <div class="bubble" id="bubble">Do you love me Dani 🥺</div>
+
+  <div class="buttons">
+    <button class="btn" id="yes">YES</button>
+    <button class="btn" id="no">NO</button>
+  </div>
+
+  <div class="notes" id="notes">Waiting for your answer...</div>
+
+  <div id="romanceArea"></div>
+</div>
+
+<script>
+  // floating hearts
+  (function createHearts(){
+    const container = document.querySelector('.hearts');
+    const count = 12;
+    for(let i=0; i<count; i++){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.style.left = (Math.random()*100)+'%';
+      h.style.top = (Math.random()*100)+'vh';
+      h.style.animationDuration = (6+Math.random()*8)+'s';
+      container.appendChild(h);
+    }
+  })();
+
+  const yesBtn = document.getElementById('yes');
+  const noBtn = document.getElementById('no');
+  const bubble = document.getElementById('bubble');
+  const notes = document.getElementById('notes');
+  const romanceArea = document.getElementById('romanceArea');
+
+  const sadMsgs = [
+    "Aww... it stings 🥺",
+    "Why would you break my heart? 😢",
+    "I’m sad... 💔",
+    "Please don’t say no again 😭",
+    "You’re crushing my soul..."
+  ];
+
+  let noCount = 0;
+  let yesScale = 1;
+  let finalYes = false;
+
+  noBtn.onclick = () => {
+    noCount++;
+    bubble.textContent = "Aww c'mon frr? 🥺😭😭";
+    const msg = sadMsgs[Math.min(noCount-1, sadMsgs.length-1)];
+    notes.innerHTML += `<div class="sad">${msg}</div>`;
+  };
+
+  yesBtn.onclick = () => {
+    if(finalYes) return;
+    yesScale += 0.2;
+    yesBtn.style.transform = `scale(${yesScale})`;
+    bubble.textContent = "Y-You said YES 🥹";
+
+    // show the final love message immediately (even if it's the first yes)
+    showRomantic();
+    finalYes = true;
+  };
+
+  function showRomantic(){
+    notes.innerHTML = "";
+    bubble.textContent = "Awwwwn.. my nonchalant ass loves you more🌚🫶";
+    romanceArea.innerHTML = `
+      <div class="romance">
+        <p>My dearest Dani,</p>
+        <p>I love you. You are my everything — my light, my night, my day, my princess, my pinkie, my home and my adventure all at once.</p>
+        <p>You make ordinary moments glow. You are the smile that wakes me up inside, the whisper that calms my storm, the courage that pushes me forward.</p>
+        <p>I promise to cherish you, to stand by you, to laugh with you, and to hold your hand through whatever comes.</p>
+        <p>You have my heart — forever, always, completely.</p>
+        <p>— Dami 🤧</p>
+      </div>
+      <a class="big-cta" href="https://wa.me/2349120185747?text=I%20love%20you%20Dami" target="_blank">TAP THE BUTTON!!!</a>
+    `;
+  }
+</script>
+
+</body>
+</html>
